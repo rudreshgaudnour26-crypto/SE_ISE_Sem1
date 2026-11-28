@@ -1,0 +1,6 @@
+{
+  "name": "TripRoute — Cab & Trip Management",
+  "description": "Reengineered modular cab booking and trip management workspace with user trip dashboards, itinerary checklists, expense tracking, and audited reservation workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
