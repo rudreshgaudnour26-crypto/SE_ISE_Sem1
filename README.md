@@ -1,62 +1,50 @@
-# TripRoute — Reengineered Cab & Trip Management System
+# TripRoute — Cab Booking & Trip Management System (Java Spring Boot + React)
 
-A clean, modular, full-stack web application reengineered from the legacy `26CP360WEBMGMT0034-cab-booking-management-system` repository in strict alignment with the **ISE Software Engineering & SDLC Guidelines**.
+A full-stack Cab Booking & Trip Management System combining the reengineered **React + TypeScript + Tailwind CSS v4** frontend with a **Java 17 / Spring Boot 3.3.6** REST backend (`Spring Web`, `Spring Data JPA`, `Hibernate ORM`, `SQLite`, `Maven`) in alignment with the **ISE Software Engineering & SDLC Guidelines**.
 
 ## Key Capabilities
 
-- **User Trip Dashboard**: Filterable overview of **Upcoming**, **Ongoing**, **Past**, and **Cancelled** trips with live search, budget utilization bars, and checklist progress.
-- **Transactional Cab Booking Workflows**: Reserve seats from live fleet slots (`Executive Sedan`, `Airport Shuttle`, `SUV Cruiser`, `Compact Hatch`), reschedule slots/pickup times, or cancel bookings with an automated 85% refund calculation and atomic seat inventory release.
+- **User Trip Dashboard**: Filterable overview of **Upcoming**, **Ongoing**, **Past**, and **Cancelled** trips with live search, budget utilization bars (INR ₹), and checklist completion progress.
+- **Transactional Cab Booking Workflows**: Reserve seats atomically from live fleet slots (`Executive Sedan`, `Airport Shuttle`, `SUV Cruiser`, `Compact Hatch`), reschedule slots/pickup times, or cancel bookings with an automated 85% refund calculation (`paymentStatus = refunded`) and atomic seat inventory release.
 - **Trip Itinerary & Travel Checklist**: Per-trip day-by-day schedule and interactive checklist with live completion tracking.
 - **Trip Expense & Budget Tracker**: Log trip expenses across categories (`Cab Fare`, `Lodging`, `Meals`, `Tolls & Parking`, `Misc`) with automatic cab fare entries on booking and live remaining-balance alerts.
-- **Reports & Actor-Attributed Audit Trail**: Download sanitized CSV trip reports and inspect paginated mutation logs tied to the authenticated user.
-- **Authentication & Profile Management**: `scrypt`-hashed user registration/login, HMAC-SHA256 Bearer tokens held strictly in React memory, first-run coordinator admin claim, and one-click Demo Traveler workspace access.
+- **Reports & Actor-Attributed Audit Trail**: Download formula-sanitized CSV trip reports and inspect paginated mutation logs tied to the authenticated user (or workspace-wide for `admin`).
+- **Authentication & Profile Management**: `BCrypt` password hashing for new accounts with seamless legacy `scrypt` verification for existing SQLite accounts, HMAC-SHA256 Bearer JWTs held strictly in React memory, first-run coordinator admin claim, one-click Demo Traveler workspace access, and magic-byte validated profile photo uploads (`/uploads/avatars/**`).
 
 ---
 
 ## Repository Structure
 
 ```text
-├── server.ts                          # Unified Express + Vite entry point (port 3000)
 ├── backend/
-│   ├── app.ts                         # Express app factory, strict CORS allowlist, error middleware
-│   ├── config/
-│   │   ├── env.ts                     # Typed environment configuration
-│   │   ├── database.ts                # SQLite schema & foreign-key connection manager
-│   │   └── seed.ts                    # Idempotent CLI & startup database seeder
-│   ├── middleware/
-│   │   ├── authMiddleware.ts          # Bearer token verification & RBAC guards
-│   │   ├── validateMiddleware.ts      # Reusable input schema validators
-│   │   └── errorMiddleware.ts         # AppError hierarchy & standardized JSON error handler
-│   ├── models/                        # Parameterized SQLite Data Access Layer
-│   │   ├── types.ts
-│   │   ├── userModel.ts
-│   │   ├── cabSlotModel.ts
-│   │   ├── tripModel.ts
-│   │   ├── bookingModel.ts
-│   │   ├── itineraryModel.ts
-│   │   ├── expenseModel.ts
-│   │   └── auditLogModel.ts
-│   ├── services/                        # Business Logic & Transactional Workflows
-│   │   ├── authService.ts
-│   │   ├── tripService.ts
-│   │   ├── bookingService.ts
-│   │   ├── itineraryService.ts
-│   │   ├── expenseService.ts
-│   │   ├── reportService.ts
-│   │   └── auditService.ts
-│   ├── controllers/                     # Thin HTTP Request/Response Adapters
-│   ├── routes/                          # Modular Express Routers mounted under /api
-│   └── tests/
-│       └── api.test.ts                # Automated integration tests (normal, edge, failure cases)
-├── src/                               # React + TypeScript + Tailwind v4 Frontend SPA
-│   ├── context/AuthContext.tsx        # In-memory session state
-│   ├── services/apiClient.ts          # Centralized fetch wrapper
-│   ├── types/index.ts                 # Frontend DTO types
-│   ├── components/                    # Reusable UI shells, modals, and skeletons
-│   └── pages/                         # Auth, Dashboard, Trip Detail, Cab Bookings, Reports, Profile
+│   ├── pom.xml                                        # Maven project (Spring Boot 3.3.6, Java 17, JPA, SQLite, OpenAPI)
+│   └── src/
+│       ├── main/
+│       │   ├── resources/application.properties       # Server port (8081), SQLite WAL/FK datasource, OpenAPI config
+│       │   └── java/com/cabbooking/
+│       │       ├── Application.java                   # Spring Boot entry point
+│       │       ├── config/                            # AppProperties, WebConfig (CORS + static avatars), DatabaseInitializer, SeedService, OpenApiConfig
+│       │       ├── security/                          # AuthInterceptor, @RequireAuth, @RequireRole, JwtService, PasswordHashService
+│       │       ├── exception/                         # AppException hierarchy & GlobalExceptionHandler
+│       │       ├── dto/                               # ApiEnvelope & typed response DTOs
+│       │       ├── validation/                        # Reusable InputValidator guards
+│       │       ├── entity/                            # JPA Entities (UserAccount, CabSlot, Trip, Booking, ItineraryItem, Expense, AuditLog)
+│       │       ├── repository/                        # Spring Data JPA repositories
+│       │       ├── service/                           # Business logic & @Transactional workflows
+│       │       └── controller/                        # REST Controllers mounted under /api
+│       └── test/
+│           └── java/com/cabbooking/
+│               └── TripRouteIntegrationTests.java     # Automated JUnit 5 + MockMvc integration test suite
+├── data/
+│   ├── triproute.db                                   # Preserved SQLite database
+│   └── uploads/avatars/                               # Uploaded profile avatars
+├── src/                                               # Preserved React + TypeScript + Tailwind v4 SPA
+├── vite.config.ts                                     # Vite dev/preview server (port 3000) with /api & /uploads proxy to :8081
+├── package.json                                       # Frontend Vite build/dev scripts & Maven wrapper scripts
 └── docs/
     ├── AUDIT_AND_REENGINEERING_PLAN.md
-    └── REENGINEERING_REPORT_AND_VIVA.md
+    ├── REENGINEERING_REPORT_AND_VIVA.md
+    └── BACKEND_MIGRATION_AND_API_MAPPING.md           # Node.js -> Spring Boot API mapping & test verification report
 ```
 
 ---
@@ -64,47 +52,57 @@ A clean, modular, full-stack web application reengineered from the legacy `26CP3
 ## Local Setup & Execution Guide
 
 ### 1. Prerequisites
-- **Node.js `v22.5+`** (required for built-in `node:sqlite` support; tested on `v22.23.5`)
-- **npm `v10+`**
+- **Java JDK 17+** (`java -version`)
+- **Apache Maven 3.8+** (`mvn -version`)
+- **Node.js v20+ & npm v10+** (used strictly for the Vite frontend toolchain)
 
 ### 2. Environment Variables
-Copy `.env.example` to `.env` (optional for local development; sensible defaults are built in):
+Copy `.env.example` to `.env` if you wish to override defaults:
 
 ```bash
 cp .env.example .env
 ```
 
-Available variables in `.env.example`:
-- `PORT=3000` — HTTP port for both Express API and Vite frontend
-- `DATABASE_PATH=./data/triproute.db` — Local SQLite file location
-- `ALLOWED_ORIGIN=http://localhost:3000` — Explicit CORS origin allowlist
+Available variables:
+- `BACKEND_PORT=8081` — Spring Boot HTTP server port
+- `PORT=3000` — Vite frontend dev/preview server port
+- `DATABASE_PATH=./data/triproute.db` — Local SQLite database path
+- `ALLOWED_ORIGIN=http://localhost:3000` — Explicit CORS allowlist
 - `ADMIN_PASSCODE=` — Optional shared secret for coordinator admin claim (leave blank for first-run UI claim)
 
-### 3. Install Dependencies
+### 3. Install Frontend Dependencies
 ```bash
 npm install
 ```
 
-### 4. Seed the Local SQLite Database
-The server automatically initializes tables and seeds starter data on first boot, or you can run the standalone seed script explicitly:
+### 4. Start the Java Spring Boot Backend (Port 8081)
 ```bash
-npm run seed
+npm run backend
+# or directly with Maven:
+mvn -f backend/pom.xml spring-boot:run
 ```
+Or package and execute the standalone JAR:
+```bash
+mvn -f backend/pom.xml package -DskipTests
+java -jar backend/target/triproute-backend-1.0.0.jar
+```
+Swagger / OpenAPI documentation is available at `http://localhost:8081/api/docs` once running.
 
-### 5. Run Locally (Development & Production)
-- **Development mode** (Express API + Vite middleware on `http://localhost:3000`):
+### 5. Start the Vite Frontend (Port 3000)
+In a second terminal:
+```bash
+npm run dev
+```
+Open `http://localhost:3000` in your browser. Vite proxies `/api/**` and `/uploads/**` automatically to the Spring Boot server on `http://127.0.0.1:8081`.
+
+### 6. Build & Run Automated Verification
+- **Run Java Spring Boot JUnit 5 integration tests**:
   ```bash
-  npm run dev
+  npm test
+  # or: mvn -f backend/pom.xml test
   ```
-- **Type-check & Production Build**:
+- **Type-check & production frontend build**:
   ```bash
   npm run lint
   npm run build
-  NODE_ENV=production npm start
   ```
-
-### 6. Run Automated Test Suite
-```bash
-npm test
-```
-Executes all 9 integration tests (`FAIL-01` to `NORM-05`) against an isolated in-memory SQLite database.
