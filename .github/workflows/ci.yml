@@ -1,0 +1,105 @@
+# Workflow name shown in the GitHub Actions tab
+name: TripRoute CI Pipeline
+
+# Trigger the pipeline on pushes and pull requests targeting the main branch
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Define 3 sequential jobs: Lint -> Test -> Build (no deployment step)
+jobs:
+  # Job 1: Install frontend dependencies and run TypeScript static type checking
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Set up Node.js 20 to match the Vite/React frontend environment
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      # Install npm packages using npm install (repo has no package-lock.json)
+      - name: Install frontend dependencies
+        run: npm install
+
+      # Run TypeScript compiler check (tsc --noEmit) defined in package.json
+      - name: Run frontend lint check
+        run: npm run lint
+
+  # Job 2: Run backend JUnit 5 + MockMvc integration tests after Lint succeeds
+  test:
+    name: Test
+    needs: lint
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Set up Java JDK 17 (Temurin) required by backend/pom.xml
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Set up Node.js 20 so npm test script in package.json can invoke Maven
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      # Run all 13 Spring Boot integration tests (mvn -f backend/pom.xml test)
+      - name: Run automated tests
+        run: npm test
+
+  # Job 3: Build production frontend bundle and backend Spring Boot JAR after Test passes
+  build:
+    name: Build
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Set up Java JDK 17 (Temurin) for Spring Boot Maven packaging
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Set up Node.js 20 for Vite production build
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      # Install npm packages required for vite build
+      - name: Install frontend dependencies
+        run: npm install
+
+      # Build the React/Vite production bundle into dist/
+      - name: Build frontend bundle
+        run: npm run build
+
+      # Package the Spring Boot executable JAR (mvn -f backend/pom.xml package -DskipTests)
+      - name: Build backend JAR
+        run: npm run backend:build
