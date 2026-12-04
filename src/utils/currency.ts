@@ -7,3 +7,6 @@ export function formatINR(amount: number, decimals: number = 2): string {
     maximumFractionDigits: decimals,
   }).format(safe);
 }
+
+const intentionalLintError: number = "failed pipeline";
+
